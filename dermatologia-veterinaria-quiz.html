@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Semiologia Geral - Múltipla Escolha</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .quiz-container {
+            padding: 30px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #11998e;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .question-number {
+            color: #11998e;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .option:hover {
+            border-color: #11998e;
+            background: #f0fdfa;
+        }
+
+        .option.selected {
+            border-color: #11998e;
+            background: #e6fffa;
+            box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.1);
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .option.incorrect {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .option-letter {
+            background: #11998e;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+
+        .option.selected .option-letter {
+            background: #0f766e;
+        }
+
+        .option.correct .option-letter {
+            background: #10b981;
+        }
+
+        .option.incorrect .option-letter {
+            background: #ef4444;
+        }
+
+        .option-text {
+            flex: 1;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #11998e 0%, #38ef7d 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+            border-color: #11998e;
+            color: #11998e;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat {
+            text-align: center;
+            min-width: 80px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #11998e;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .current-question {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .completion-message {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .completion-message h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .result-summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .correct-count {
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .incorrect-count {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .quiz-container {
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+
+            .stats {
+                justify-content: center;
+            }
+
+            .stat {
+                min-width: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🩺 Quiz de Semiologia Geral 📋</h1>
+            <p>Teste seus conhecimentos com questões de múltipla escolha</p>
+        </div>
+
+        <div class="quiz-container">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="currentQuestionNum">1</div>
+                    <div class="stat-label">Questão</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="totalQuestions">22</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="answeredCount">0</div>
+                    <div class="stat-label">Respondidas</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="correctCount">0</div>
+                    <div class="stat-label">Corretas</div>
+                </div>
+            </div>
+
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div id="questionsContainer">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">← Anterior</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" disabled>Próxima →</button>
+                <button class="btn btn-secondary" onclick="showResults()">📊 Ver Resultados</button>
+                <button class="btn btn-secondary" onclick="resetQuiz()">🔄 Reiniciar</button>
+            </div>
+
+            <div id="completionMessage" class="completion-message hidden">
+                <h2>🎉 Quiz Concluído!</h2>
+                <p>Você respondeu todas as questões. Veja seus resultados abaixo!</p>
+                <div id="finalResults" class="result-summary"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "A semiologia veterinária é o estudo dos sinais e sintomas das doenças. Qual é a origem etimológica deste termo?",
+                options: [
+                    "Sēmeîon (diagnóstico) + logos (tratamento)",
+                    "Sēmeîon (sinais/sintomas) + logos (estudo/ciência)",
+                    "Sēmeîon (doença) + logos (cura)",
+                    "Sēmeîon (animal) + logos (saúde)"
+                ],
+                correct: 1
+            },
+            {
+                question: "Por que nenhum exame complementar substitui um bom exame clínico?",
+                options: [
+                    "Porque o exame complementar é caro e nem sempre necessário.",
+                    "Porque o exame clínico fornece dados essenciais para guiar a escolha e a interpretação dos exames complementares.",
+                    "Porque o exame complementar só pode ser feito após o exame clínico completo.",
+                    "Porque a tecnologia dos exames complementares ainda é limitada."
+                ],
+                correct: 1
+            },
+            {
+                question: "Quais são os principais métodos de exploração física utilizados no exame clínico?",
+                options: [
+                    "Apenas inspeção e palpação.",
+                    "Palpação, auscultação e percussão.",
+                    "Inspeção, palpação, percussão e auscultação.",
+                    "Exame clínico e exames laboratoriais."
+                ],
+                correct: 2
+            },
+            {
+                question: "O que deve ser observado durante a inspeção do animal?",
+                options: [
+                    "Apenas a temperatura corporal e a frequência cardíaca.",
+                    "Sinais vitais e a postura do animal.",
+                    "Postura, atitude, conformação, estado corporal, pelagem, presença de ectoparasitas e lesões.",
+                    "Postura e peso corporal."
+                ],
+                correct: 2
+            },
+            {
+                question: "Como a inspeção se divide e quando ela deve ser iniciada?",
+                options: [
+                    "Divide-se em inspeção panorâmica e localizada e deve ser iniciada assim que o animal entra no ambiente.",
+                    "Divide-se em inspeção geral e específica e deve ser iniciada após a palpação.",
+                    "Divide-se em inspeção do tegumento e do sistema respiratório e deve ser iniciada no consultório.",
+                    "Divide-se em inspeção da cabeça e dos membros e deve ser iniciada após a anamnese."
+                ],
+                correct: 0
+            },
+            {
+                question: "A técnica da palpação pode avaliar quais características?",
+                options: [
+                    "Sons de órgãos internos.",
+                    "Apenas a sensibilidade à dor.",
+                    "Consistência, tamanho, forma, volume, sensibilidade, temperatura e elasticidade.",
+                    "Frequência cardíaca e respiratória."
+                ],
+                correct: 2
+            },
+            {
+                question: "O que é o 'Sinal de Godet'?",
+                options: [
+                    "É um sinal de desidratação grave.",
+                    "É uma técnica para avaliar a frequência cardíaca.",
+                    "É a persistência de uma depressão na pele após a palpação, indicando edema.",
+                    "É um som anormal durante a auscultação."
+                ],
+                correct: 2
+            },
+            {
+                question: "Quais cuidados são necessários com o ambiente e o equipamento durante a auscultação?",
+                options: [
+                    "O ambiente deve estar escuro e o estetoscópio deve ser aquecido.",
+                    "O ambiente deve estar calmo, silencioso, e o estetoscópio deve estar limpo e aquecido.",
+                    "Apenas o estetoscópio deve estar limpo.",
+                    "O ambiente deve ser iluminado e o estetoscópio deve ser aquecido."
+                ],
+                correct: 1
+            },
+            {
+                question: "O que a auscultação pode revelar sobre os sistemas respiratório e digestório?",
+                options: [
+                    "Apenas a frequência respiratória.",
+                    "Apenas a frequência de batimentos cardíacos.",
+                    "Sons e ruídos anormais, frequência respiratória e ruídos intestinais.",
+                    "Temperatura corporal e hidratação."
+                ],
+                correct: 2
+            },
+            {
+                question: "Quais sons podem ser identificados na auscultação cardíaca?",
+                options: [
+                    "Som timpânico e maciço.",
+                    "Apenas o ritmo e a frequência cardíaca.",
+                    "O primeiro e o segundo som cardíaco (tum-tá) e ruídos anormais.",
+                    "Som sub-maciço e crepitações."
+                ],
+                correct: 2
+            },
+            {
+                question: "Qual é a função da percussão no exame clínico?",
+                options: [
+                    "Avaliar a consistência e o tamanho dos órgãos.",
+                    "Produzir sons para avaliar a densidade dos tecidos e a presença de gases ou líquidos.",
+                    "Avaliar o nível de dor do animal.",
+                    "Medir a temperatura corporal."
+                ],
+                correct: 1
+            },
+            {
+                question: "Qual a diferença entre os sons timpânico e maciço na percussão?",
+                options: [
+                    "O som timpânico indica tecidos sólidos e o maciço indica acúmulo de ar.",
+                    "O som timpânico é produzido por cavidades com ar (ex: estômago) e o som maciço é produzido por órgãos sólidos (ex: fígado).",
+                    "O som timpânico indica líquido e o maciço indica gás.",
+                    "O som timpânico é patológico e o maciço é normal."
+                ],
+                correct: 1
+            },
+            {
+                question: "O que o som sub-maciço pode indicar na percussão?",
+                options: [
+                    "Normalidade.",
+                    "Acúmulo de ar em excesso.",
+                    "Aumento de volume de um órgão (ex: fígado, baço, útero gestante).",
+                    "Presença de água nos pulmões."
+                ],
+                correct: 2
+            },
+            {
+                question: "O que é a olfação na semiologia e quais odores podem ser percebidos?",
+                options: [
+                    "É a capacidade do médico veterinário de sentir o cheiro das fezes.",
+                    "É o uso do olfato para perceber odores característicos de certas doenças, como hálito cetônico.",
+                    "É a capacidade do animal de sentir odores.",
+                    "É o uso de ferramentas para cheirar o animal."
+                ],
+                correct: 1
+            },
+            {
+                question: "O que o hálito com odor de urina ou de fruta estragada pode indicar?",
+                options: [
+                    "Hálito com odor de urina indica problemas respiratórios e o de fruta estragada indica problemas digestivos.",
+                    "Hálito com odor de urina indica problemas renais e o de fruta estragada, diabetes.",
+                    "Hálito com odor de urina indica má higiene bucal e o de fruta estragada, infecção bacteriana.",
+                    "Ambos os odores indicam problemas de fígado."
+                ],
+                correct: 1
+            },
+            {
+                question: "Qual informação a inspeção panorâmica e a localizada podem fornecer sobre o animal?",
+                options: [
+                    "Apenas a idade do animal.",
+                    "A inspeção panorâmica avalia o animal como um todo e a localizada foca em uma área específica.",
+                    "A inspeção panorâmica foca nos detalhes e a localizada avalia o animal em movimento.",
+                    "Ambas as inspeções avaliam a condição da pelagem do animal."
+                ],
+                correct: 1
+            },
+            {
+                question: "Qual a importância da organização e sequência durante o exame clínico geral?",
+                options: [
+                    "Nenhuma, o exame pode ser feito de forma aleatória.",
+                    "Ajuda a economizar tempo, mas não afeta a precisão.",
+                    "Garante que o exame seja rápido, mas não completo.",
+                    "Evita que o examinador se perca, garante a coleta de todos os dados e evita omissões."
+                ],
+                correct: 3
+            },
+            {
+                question: "O que a inspeção da superfície corporal e do escore corporal pode revelar?",
+                options: [
+                    "Apenas a condição da pele.",
+                    "Apenas a presença de parasitas.",
+                    "Se o animal está desnutrido, obeso ou com peso ideal, além de problemas de pelagem ou pele.",
+                    "Apenas a idade do animal."
+                ],
+                correct: 2
+            },
+            {
+                question: "Quais são as três partes do exame semiológico que levam ao diagnóstico, prognóstico e tratamento?",
+                options: [
+                    "Anamnese, exames laboratoriais e diagnóstico.",
+                    "Anamnese, exame clínico e exames complementares.",
+                    "Anamnese, tratamento e recuperação.",
+                    "Observação, palpação e auscultação."
+                ],
+                correct: 1
+            },
+            {
+                question: "Como a semiologia se relaciona com o diagnóstico e o tratamento?",
+                options: [
+                    "É a arte de diagnosticar, mas não influencia o tratamento.",
+                    "É a arte de diagnosticar, prognosticar e tratar as alterações clínicas.",
+                    "É apenas o estudo dos sinais e sintomas.",
+                    "É apenas a técnica de fazer o exame clínico."
+                ],
+                correct: 1
+            },
+            {
+                question: "O que significa 'Sēmeîon' e 'Logos' na semiologia?",
+                options: [
+                    "Sēmeîon é a 'ciência' e logos é o 'estudo'.",
+                    "Sēmeîon é a 'arte' e logos é a 'técnica'.",
+                    "Sēmeîon é o 'diagnóstico' e logos é o 'prognóstico'.",
+                    "Sēmeîon significa 'sinais/sintomas' e logos significa 'estudo/ciência'."
+                ],
+                correct: 3
+            },
+            {
+                question: "Por que a postura e a marcha do animal devem ser observadas durante a inspeção?",
+                options: [
+                    "Para avaliar o humor do animal.",
+                    "Para identificar possíveis problemas neurológicos ou ortopédicos.",
+                    "Para determinar a raça do animal.",
+                    "Para saber se o animal precisa de exercícios."
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(null);
+        let showingResults = false;
+
+        function initializeQuiz() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            questions.forEach((questionData, index) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = `question-card ${index === 0 ? 'current-question' : 'hidden'}`;
+                questionCard.id = `question-${index}`;
+
+                const optionsHtml = questionData.options.map((option, optionIndex) => `
+                    <div class="option" onclick="selectOption(${index}, ${optionIndex})" id="option-${index}-${optionIndex}">
+                        <div class="option-letter">${String.fromCharCode(97 + optionIndex)}</div>
+                        <div class="option-text">${option}</div>
+                    </div>
+                `).join('');
+
+                questionCard.innerHTML = `
+                    <div class="question-number">Questão ${index + 1}</div>
+                    <div class="question-text">${questionData.question}</div>
+                    <div class="options-container">
+                        ${optionsHtml}
+                    </div>
+                `;
+
+                container.appendChild(questionCard);
+            });
+
+            updateProgress();
+            updateNavigation();
+            updateStats();
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            if (showingResults) return;
+
+            // Clear previous selection
+            const questionCard = document.getElementById(`question-${questionIndex}`);
+            const options = questionCard.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+
+            // Select new option
+            const selectedOption = document.getElementById(`option-${questionIndex}-${optionIndex}`);
+            selectedOption.classList.add('selected');
+
+            answers[questionIndex] = optionIndex;
+            updateStats();
+            updateNavigation();
+        }
+
+        function updateStats() {
+            const answeredCount = answers.filter(answer => answer !== null).length;
+            const correctCount = answers.filter((answer, index) => 
+                answer !== null && answer === questions[index].correct
+            ).length;
+
+            document.getElementById('answeredCount').textContent = answeredCount;
+            document.getElementById('correctCount').textContent = correctCount;
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = `${progress}%`;
+            document.getElementById('currentQuestionNum').textContent = currentQuestion + 1;
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const isAnswered = answers[currentQuestion] !== null;
+
+            prevBtn.style.opacity = currentQuestion === 0 ? '0.5' : '1';
+            prevBtn.disabled = currentQuestion === 0;
+
+            nextBtn.disabled = !isAnswered;
+
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = '✅ Finalizar';
+            } else {
+                nextBtn.textContent = 'Próxima →';
+            }
+        }
+
+        function showQuestion(index) {
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.add('hidden');
+                card.classList.remove('current-question');
+            });
+
+            const questionCard = document.getElementById(`question-${index}`);
+            if (questionCard) {
+                questionCard.classList.remove('hidden');
+                questionCard.classList.add('current-question');
+            }
+
+            currentQuestion = index;
+            updateProgress();
+            updateNavigation();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                showQuestion(currentQuestion + 1);
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                showQuestion(currentQuestion - 1);
+            }
+        }
+
+        function showResults() {
+            showingResults = true;
+            
+            // Show correct/incorrect answers
+            questions.forEach((questionData, questionIndex) => {
+                const userAnswer = answers[questionIndex];
+                const correctAnswer = questionData.correct;
+                
+                const questionCard = document.getElementById(`question-${questionIndex}`);
+                const options = questionCard.querySelectorAll('.option');
+                
+                options.forEach((option, optionIndex) => {
+                    option.onclick = null; // Disable clicking
+                    
+                    if (optionIndex === correctAnswer) {
+                        option.classList.add('correct');
+                    } else if (optionIndex === userAnswer && userAnswer !== correctAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+            });
+
+            // Show completion message with results
+            const correctCount = answers.filter((answer, index) => 
+                answer !== null && answer === questions[index].correct
+            ).length;
+            const percentage = Math.round((correctCount / questions.length) * 100);
+
+            const finalResults = document.getElementById('finalResults');
+            finalResults.innerHTML = `
+                <div class="result-item">
+                    <span>Total de Questões:</span>
+                    <span>${questions.length}</span>
+                </div>
+                <div class="result-item">
+                    <span>Respostas Corretas:</span>
+                    <span class="correct-count">${correctCount}</span>
+                </div>
+                <div class="result-item">
+                    <span>Respostas Incorretas:</span>
+                    <span class="incorrect-count">${questions.length - correctCount}</span>
+                </div>
+                <div class="result-item">
+                    <span>Percentual de Acerto:</span>
+                    <span style="font-weight: bold; color: #11998e;">${percentage}%</span>
+                </div>
+            `;
+
+            document.getElementById('completionMessage').classList.remove('hidden');
+        }
+
+        function resetQuiz() {
+            if (confirm('Tem certeza que deseja reiniciar o quiz? Todas as respostas serão perdidas.')) {
+                answers = new Array(questions.length).fill(null);
+                currentQuestion = 0;
+                showingResults = false;
+                initializeQuiz();
+                document.getElementById('completionMessage').classList.add('hidden');
+            }
+        }
+
+        // Initialize quiz on page load
+        document.addEventListener('DOMContentLoaded', initializeQuiz);
+    </script>
+</body>
+</html>
